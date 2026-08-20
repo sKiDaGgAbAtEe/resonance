@@ -1,0 +1,638 @@
+{
+  "deep_repair": {
+    "name": "Deep Repair",
+    "question": "What in me is still trying to hold its shape?",
+    "gravity": {
+      "basin": "delta",
+      "qualifier": "grounded",
+      "tolerance": 0.25
+    },
+    "shape": "descent",
+    "roles": {
+      "foundation": {
+        "family": "136.1"
+      },
+      "catalyst": {
+        "family": "285"
+      },
+      "horizon": {
+        "family": "174"
+      }
+    },
+    "tension_budget": {
+      "ratio_error_max": 0.06,
+      "forbidden_bands": [
+        "beta_high",
+        "gamma"
+      ]
+    },
+    "grounding_requirement": {
+      "foundation_floor": 0.4
+    },
+    "integration_criteria": {
+      "catalyst_withdrawal": "required"
+    },
+    "weights": {
+      "C_s": 0.1,
+      "C_r": 0.1,
+      "C_b": 0.5,
+      "C_a": 0.1,
+      "C_t": 0.2,
+      "X": 0.4
+    }
+  },
+  "fear_release": {
+    "name": "Fear Release",
+    "question": "What am I no longer required to remain fused with?",
+    "gravity": {
+      "basin": "alpha",
+      "qualifier": "grounded",
+      "tolerance": 0.25
+    },
+    "shape": "contain_unbind_integrate",
+    "roles": {
+      "foundation": {
+        "family": "174"
+      },
+      "catalyst": {
+        "family": "396"
+      },
+      "horizon": {
+        "family": "528"
+      }
+    },
+    "tension_budget": {
+      "ratio_error_max": 0.06,
+      "assigned_tension": [
+        {
+          "pair": [
+            "foundation",
+            "catalyst"
+          ],
+          "band": "alpha",
+          "rationale": "release paced at settling rate, not driven"
+        }
+      ],
+      "forbidden_bands": [
+        "beta_high"
+      ]
+    },
+    "grounding_requirement": {
+      "foundation_floor": 0.4
+    },
+    "integration_criteria": {
+      "catalyst_withdrawal": "required"
+    },
+    "weights": {
+      "C_s": 0.15,
+      "C_r": 0.15,
+      "C_b": 0.4,
+      "C_a": 0.1,
+      "C_t": 0.2,
+      "X": 0.3
+    }
+  },
+  "pattern_exit": {
+    "name": "Pattern Exit",
+    "question": "What am I about to fall back into?",
+    "gravity": {
+      "basin": "alpha",
+      "qualifier": "open",
+      "tolerance": 0.3
+    },
+    "shape": "spiral",
+    "roles": {
+      "foundation": {
+        "family": "285"
+      },
+      "catalyst": {
+        "family": "417"
+      },
+      "horizon": {
+        "family": "528"
+      }
+    },
+    "tension_budget": {
+      "ratio_error_max": 0.08,
+      "assigned_tension": [
+        {
+          "pair": [
+            "foundation",
+            "catalyst"
+          ],
+          "band": "gamma",
+          "rationale": "attractor disruption"
+        }
+      ],
+      "forbidden_bands": []
+    },
+    "grounding_requirement": {
+      "foundation_floor": 0.4
+    },
+    "integration_criteria": {
+      "catalyst_withdrawal": "required"
+    },
+    "weights": {
+      "C_s": 0.15,
+      "C_r": 0.1,
+      "C_b": 0.3,
+      "C_a": 0.1,
+      "C_t": 0.35,
+      "X": 0.15
+    }
+  },
+  "somatic_safety": {
+    "name": "Somatic Safety",
+    "question": "Is it safe enough to be here right now?",
+    "gravity": {
+      "basin": "theta",
+      "qualifier": "grounded",
+      "tolerance": 0.25
+    },
+    "shape": "descent",
+    "roles": {
+      "foundation": {
+        "family": "136.1"
+      },
+      "catalyst": {
+        "family": "174"
+      },
+      "horizon": {
+        "family": "285"
+      }
+    },
+    "tension_budget": {
+      "ratio_error_max": 0.06,
+      "forbidden_bands": [
+        "beta_high",
+        "gamma"
+      ]
+    },
+    "grounding_requirement": {
+      "foundation_floor": 0.45
+    },
+    "integration_criteria": {
+      "catalyst_withdrawal": "required"
+    },
+    "weights": {
+      "C_s": 0.1,
+      "C_r": 0.1,
+      "C_b": 0.5,
+      "C_a": 0.1,
+      "C_t": 0.2,
+      "X": 0.4
+    }
+  },
+  "heart_coherence": {
+    "name": "Heart Coherence",
+    "question": "What is it like to stay myself while staying connected?",
+    "gravity": {
+      "basin": "alpha",
+      "qualifier": "open",
+      "tolerance": 0.25
+    },
+    "shape": "threshold",
+    "roles": {
+      "foundation": {
+        "family": "285"
+      },
+      "catalyst": {
+        "family": "528"
+      },
+      "horizon": {
+        "family": "639"
+      }
+    },
+    "tension_budget": {
+      "ratio_error_max": 0.05,
+      "forbidden_bands": [
+        "beta_high"
+      ]
+    },
+    "grounding_requirement": {
+      "foundation_floor": 0.4
+    },
+    "integration_criteria": {
+      "catalyst_withdrawal": "required"
+    },
+    "weights": {
+      "C_s": 0.15,
+      "C_r": 0.2,
+      "C_b": 0.35,
+      "C_a": 0.1,
+      "C_t": 0.2,
+      "X": 0.3
+    }
+  },
+  "field_clearing": {
+    "name": "Field Clearing",
+    "question": "What in here is mine, and what did I pick up?",
+    "gravity": {
+      "basin": "alpha",
+      "qualifier": "grounded",
+      "tolerance": 0.25
+    },
+    "shape": "threshold",
+    "roles": {
+      "foundation": {
+        "family": "174"
+      },
+      "catalyst": {
+        "family": "741"
+      },
+      "horizon": {
+        "family": "852"
+      }
+    },
+    "tension_budget": {
+      "ratio_error_max": 0.07,
+      "forbidden_bands": [
+        "beta_high"
+      ]
+    },
+    "grounding_requirement": {
+      "foundation_floor": 0.45
+    },
+    "integration_criteria": {
+      "catalyst_withdrawal": "required"
+    },
+    "weights": {
+      "C_s": 0.15,
+      "C_r": 0.15,
+      "C_b": 0.35,
+      "C_a": 0.15,
+      "C_t": 0.2,
+      "X": 0.35
+    }
+  },
+  "grounded_intuition": {
+    "name": "Grounded Intuition",
+    "question": "What am I already sensing that I haven't let myself know?",
+    "gravity": {
+      "basin": "theta",
+      "qualifier": "grounded",
+      "tolerance": 0.25
+    },
+    "shape": "threshold",
+    "roles": {
+      "foundation": {
+        "family": "136.1"
+      },
+      "catalyst": {
+        "family": "741"
+      },
+      "horizon": {
+        "family": "852"
+      }
+    },
+    "tension_budget": {
+      "ratio_error_max": 0.07,
+      "forbidden_bands": [
+        "beta_high"
+      ]
+    },
+    "grounding_requirement": {
+      "foundation_floor": 0.45
+    },
+    "integration_criteria": {
+      "catalyst_withdrawal": "required"
+    },
+    "weights": {
+      "C_s": 0.15,
+      "C_r": 0.15,
+      "C_b": 0.35,
+      "C_a": 0.15,
+      "C_t": 0.2,
+      "X": 0.35
+    }
+  },
+  "unity_with_form": {
+    "name": "Unity With Form",
+    "question": "Can I be part of something larger without disappearing into it?",
+    "gravity": {
+      "basin": "theta",
+      "qualifier": "grounded",
+      "tolerance": 0.25
+    },
+    "shape": "descent",
+    "roles": {
+      "foundation": {
+        "family": "174"
+      },
+      "catalyst": {
+        "family": "528"
+      },
+      "horizon": {
+        "family": "963"
+      }
+    },
+    "tension_budget": {
+      "ratio_error_max": 0.06,
+      "forbidden_bands": [
+        "beta_high",
+        "gamma"
+      ]
+    },
+    "grounding_requirement": {
+      "foundation_floor": 0.5
+    },
+    "integration_criteria": {
+      "catalyst_withdrawal": "required"
+    },
+    "weights": {
+      "C_s": 0.15,
+      "C_r": 0.15,
+      "C_b": 0.35,
+      "C_a": 0.15,
+      "C_t": 0.2,
+      "X": 0.4
+    }
+  },
+  "creative_threshold": {
+    "name": "Creative Threshold",
+    "question": "What wants to be combined that I've kept apart?",
+    "gravity": {
+      "basin": "theta",
+      "qualifier": "open",
+      "tolerance": 0.3
+    },
+    "shape": "wave",
+    "roles": {
+      "foundation": {
+        "family": "285"
+      },
+      "catalyst": {
+        "family": "417"
+      },
+      "horizon": {
+        "family": "852"
+      }
+    },
+    "tension_budget": {
+      "ratio_error_max": 0.08,
+      "forbidden_bands": [
+        "beta_high"
+      ]
+    },
+    "grounding_requirement": {
+      "foundation_floor": 0.4
+    },
+    "integration_criteria": {
+      "catalyst_withdrawal": "optional"
+    },
+    "weights": {
+      "C_s": 0.15,
+      "C_r": 0.1,
+      "C_b": 0.4,
+      "C_a": 0.1,
+      "C_t": 0.25,
+      "X": 0.25
+    }
+  },
+  "calm_focus": {
+    "name": "Calm Focus",
+    "question": "Can I be sharp without being pressured?",
+    "gravity": {
+      "basin": "alpha",
+      "qualifier": "mobile",
+      "tolerance": 0.25
+    },
+    "shape": "wave",
+    "roles": {
+      "foundation": {
+        "family": "174"
+      },
+      "catalyst": {
+        "family": "528"
+      },
+      "horizon": {
+        "family": "639"
+      }
+    },
+    "tension_budget": {
+      "ratio_error_max": 0.05,
+      "assigned_tension": [
+        {
+          "pair": [
+            "catalyst",
+            "horizon"
+          ],
+          "band": "attention",
+          "rationale": "directed attention without vigilance"
+        }
+      ],
+      "forbidden_bands": [
+        "beta_high"
+      ]
+    },
+    "grounding_requirement": {
+      "foundation_floor": 0.4
+    },
+    "integration_criteria": {
+      "catalyst_withdrawal": "optional"
+    },
+    "weights": {
+      "C_s": 0.15,
+      "C_r": 0.2,
+      "C_b": 0.35,
+      "C_a": 0.1,
+      "C_t": 0.2,
+      "X": 0.3
+    }
+  },
+  "relational_repair": {
+    "name": "Relational Repair",
+    "question": "What would it take to stay in contact here?",
+    "gravity": {
+      "basin": "alpha",
+      "qualifier": "open",
+      "tolerance": 0.25
+    },
+    "shape": "threshold",
+    "roles": {
+      "foundation": {
+        "family": "285"
+      },
+      "catalyst": {
+        "family": "396"
+      },
+      "horizon": {
+        "family": "639"
+      }
+    },
+    "tension_budget": {
+      "ratio_error_max": 0.06,
+      "forbidden_bands": [
+        "beta_high"
+      ]
+    },
+    "grounding_requirement": {
+      "foundation_floor": 0.4
+    },
+    "integration_criteria": {
+      "catalyst_withdrawal": "required"
+    },
+    "weights": {
+      "C_s": 0.15,
+      "C_r": 0.15,
+      "C_b": 0.4,
+      "C_a": 0.1,
+      "C_t": 0.2,
+      "X": 0.3
+    }
+  },
+  "post_overload_recovery": {
+    "name": "Post-Overload Recovery",
+    "question": "What is still braced that no longer needs to be?",
+    "gravity": {
+      "basin": "delta",
+      "qualifier": "grounded",
+      "tolerance": 0.3
+    },
+    "shape": "descent",
+    "roles": {
+      "foundation": {
+        "family": "136.1"
+      },
+      "catalyst": {
+        "family": "396"
+      },
+      "horizon": {
+        "family": "174"
+      }
+    },
+    "tension_budget": {
+      "ratio_error_max": 0.07,
+      "forbidden_bands": [
+        "beta_high",
+        "gamma"
+      ]
+    },
+    "grounding_requirement": {
+      "foundation_floor": 0.45
+    },
+    "integration_criteria": {
+      "catalyst_withdrawal": "required"
+    },
+    "weights": {
+      "C_s": 0.1,
+      "C_r": 0.1,
+      "C_b": 0.5,
+      "C_a": 0.1,
+      "C_t": 0.2,
+      "X": 0.4
+    }
+  },
+  "coherent_agency": {
+    "name": "Coherent Agency",
+    "question": "What is already moving in me that I keep stopping?",
+    "gravity": {
+      "basin": "alpha",
+      "qualifier": "mobile",
+      "tolerance": 0.3
+    },
+    "shape": "wave",
+    "roles": {
+      "foundation": {
+        "family": "528"
+      },
+      "catalyst": {
+        "family": "417"
+      },
+      "horizon": {
+        "family": "639"
+      }
+    },
+    "tension_budget": {
+      "ratio_error_max": 0.08,
+      "assigned_tension": [
+        {
+          "pair": [
+            "catalyst",
+            "horizon"
+          ],
+          "band": "attention",
+          "rationale": "directed attention without vigilance \u2014 the action bridge"
+        }
+      ],
+      "forbidden_bands": [
+        "beta_high"
+      ]
+    },
+    "grounding_requirement": {
+      "foundation_floor": 0.4
+    },
+    "integration_criteria": {
+      "catalyst_withdrawal": "optional"
+    },
+    "weights": {
+      "C_s": 0.15,
+      "C_r": 0.15,
+      "C_b": 0.35,
+      "C_a": 0.1,
+      "C_t": 0.25,
+      "X": 0.25
+    },
+    "_station": "Three",
+    "_mapping_confidence": 0.7,
+    "_note": "Station Three priority trajectory. 528 Foundation (coherence as ground of action), 417 Catalyst (pattern disruption of stuck state), 639 Horizon (integrated presence). Alpha-mobile gravity. Wave shape establishes action rhythm.",
+    "_register_preference": {
+      "foundation_min_hz": 80.0,
+      "note": "66 Hz Foundation is below typical headphone floor; prefer 132 Hz member"
+    }
+  },
+  "self_observation": {
+    "name": "Self-Observation",
+    "question": "What am I protecting myself from seeing?",
+    "gravity": {
+      "basin": "theta",
+      "qualifier": "grounded",
+      "tolerance": 0.25
+    },
+    "shape": "contain_unbind_integrate",
+    "roles": {
+      "foundation": {
+        "family": "852"
+      },
+      "catalyst": {
+        "family": "396"
+      },
+      "horizon": {
+        "family": "963"
+      }
+    },
+    "tension_budget": {
+      "ratio_error_max": 0.08,
+      "assigned_tension": [
+        {
+          "pair": [
+            "foundation",
+            "catalyst"
+          ],
+          "band": "theta",
+          "rationale": "self-observation paced at perceptual threshold, not driven"
+        }
+      ],
+      "forbidden_bands": [
+        "beta_high"
+      ]
+    },
+    "grounding_requirement": {
+      "foundation_floor": 0.45
+    },
+    "integration_criteria": {
+      "catalyst_withdrawal": "required"
+    },
+    "weights": {
+      "C_s": 0.15,
+      "C_r": 0.1,
+      "C_b": 0.4,
+      "C_a": 0.1,
+      "C_t": 0.25,
+      "X": 0.35
+    },
+    "_station": "Six",
+    "_mapping_confidence": 0.65,
+    "_note": "Station Six priority trajectory. 852 Foundation (pattern perception as stable ground for self-observation), 396 Catalyst (unbinding the self-observation wound), 963 Horizon (transparency to see oneself clearly). Theta-grounded. Contain-unbind-integrate shape borrowed from Fear Release, applied to Six's specific wound."
+  }
+}

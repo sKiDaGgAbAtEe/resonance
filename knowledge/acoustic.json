@@ -1,0 +1,277 @@
+{
+  "module": "acoustic",
+  "version": "0.1.0",
+  "unit": "Hz",
+  "identity": {
+    "transform": "geometric",
+    "transform_ratio": 2.0,
+    "neighborhood_budget": 0.02,
+    "working_range": [
+      30.0,
+      900.0
+    ]
+  },
+  "relations": {
+    "difference": "abs_diff",
+    "ratio": "quotient"
+  },
+  "bands": [
+    {
+      "name": "drift",
+      "lo": 0.0,
+      "hi": 1.0,
+      "function": "suspension, deep continuity"
+    },
+    {
+      "name": "delta",
+      "lo": 1.0,
+      "hi": 4.0,
+      "function": "somatic descent"
+    },
+    {
+      "name": "theta",
+      "lo": 4.0,
+      "hi": 8.0,
+      "function": "threshold, imagery, permeability"
+    },
+    {
+      "name": "alpha",
+      "lo": 8.0,
+      "hi": 12.0,
+      "function": "relaxed integration"
+    },
+    {
+      "name": "attention",
+      "lo": 12.0,
+      "hi": 18.0,
+      "function": "directed attention, light mobilization"
+    },
+    {
+      "name": "beta_high",
+      "lo": 18.0,
+      "hi": 30.0,
+      "function": "operational pressure, vigilance"
+    },
+    {
+      "name": "gamma",
+      "lo": 30.0,
+      "hi": 50.0,
+      "function": "rapid integration, perceptual sharpening"
+    },
+    {
+      "name": "interval",
+      "lo": 50.0,
+      "hi": 100000.0,
+      "function": "interval roughness, tonal structure"
+    }
+  ],
+  "ratio_targets": [
+    [
+      1,
+      1
+    ],
+    [
+      9,
+      8
+    ],
+    [
+      6,
+      5
+    ],
+    [
+      5,
+      4
+    ],
+    [
+      4,
+      3
+    ],
+    [
+      7,
+      5
+    ],
+    [
+      3,
+      2
+    ],
+    [
+      8,
+      5
+    ],
+    [
+      5,
+      3
+    ],
+    [
+      15,
+      8
+    ],
+    [
+      2,
+      1
+    ]
+  ],
+  "ratio_suppression_below": 15.0,
+  "ratio_error_ceiling": 0.1,
+  "spacing": {
+    "fused_max_hz": 20.0,
+    "layered_min_ratio": 1.18
+  },
+  "amplitude_ranges": {
+    "foundation": [
+      0.45,
+      0.6
+    ],
+    "catalyst": [
+      0.2,
+      0.4
+    ],
+    "horizon": [
+      0.1,
+      0.3
+    ]
+  },
+  "families": {
+    "136.1": {
+      "nominal": 136.1,
+      "function": "planetary anchoring, long-cycle orientation",
+      "stages": {
+        "stabilize": 1.0,
+        "resolve": 0.3
+      },
+      "evidence": "asserted",
+      "confidence": 0.5
+    },
+    "174": {
+      "nominal": 174.0,
+      "function": "containment, somatic permission",
+      "stages": {
+        "stabilize": 1.0,
+        "resolve": 0.5
+      },
+      "evidence": "asserted",
+      "confidence": 0.5
+    },
+    "285": {
+      "nominal": 285.0,
+      "function": "structural recall, local restoration",
+      "stages": {
+        "stabilize": 0.9,
+        "perturb": 0.4,
+        "resolve": 0.6
+      },
+      "evidence": "asserted",
+      "confidence": 0.5
+    },
+    "396": {
+      "nominal": 396.0,
+      "function": "unbinding of frozen temporal charge",
+      "stages": {
+        "perturb": 1.0
+      },
+      "evidence": "asserted",
+      "confidence": 0.5
+    },
+    "417": {
+      "nominal": 417.0,
+      "function": "attractor disruption, pattern exit",
+      "stages": {
+        "perturb": 1.0
+      },
+      "evidence": "asserted",
+      "confidence": 0.5
+    },
+    "528": {
+      "nominal": 528.0,
+      "function": "central coherence, integrative pivot",
+      "stages": {
+        "resolve": 1.0,
+        "stabilize": 0.4
+      },
+      "evidence": "asserted",
+      "confidence": 0.5
+    },
+    "639": {
+      "nominal": 639.0,
+      "function": "relational alignment",
+      "stages": {
+        "resolve": 1.0,
+        "perturb": 0.2
+      },
+      "evidence": "asserted",
+      "confidence": 0.5
+    },
+    "741": {
+      "nominal": 741.0,
+      "function": "discrimination, signal clarification",
+      "stages": {
+        "perturb": 0.9,
+        "resolve": 0.5
+      },
+      "evidence": "asserted",
+      "confidence": 0.5
+    },
+    "852": {
+      "nominal": 852.0,
+      "function": "subtle-signal perception",
+      "stages": {
+        "resolve": 1.0
+      },
+      "evidence": "asserted",
+      "confidence": 0.5
+    },
+    "963": {
+      "nominal": 963.0,
+      "function": "source orientation, unity",
+      "stages": {
+        "resolve": 1.0
+      },
+      "evidence": "asserted",
+      "confidence": 0.5
+    }
+  },
+  "role_stages": {
+    "foundation": "stabilize",
+    "catalyst": "perturb",
+    "horizon": "resolve"
+  },
+  "mechanisms": {
+    "acoustic": {
+      "amplitude_product": true,
+      "headphones": false
+    },
+    "binaural": {
+      "amplitude_product": false,
+      "headphones": true
+    },
+    "isochronic": {
+      "amplitude_product": true,
+      "headphones": false
+    },
+    "am": {
+      "amplitude_product": true,
+      "headphones": false
+    }
+  },
+  "octave_reduce_ratios": true,
+  "role_registers": {
+    "foundation": [
+      60.0,
+      200.0
+    ],
+    "catalyst": [
+      90.0,
+      420.0
+    ],
+    "horizon": [
+      180.0,
+      900.0
+    ]
+  },
+  "inherited_difference": {
+    "enabled": true,
+    "min_pairs": 3,
+    "tolerance": 0.5,
+    "penalty": 1.2
+  }
+}

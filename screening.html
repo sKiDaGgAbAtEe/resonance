@@ -1,0 +1,563 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Playback Screening</title>
+<style>
+  :root {
+    --bg: #0e0f13;
+    --fg: #d4d6dc;
+    --dim: #7a7d87;
+    --accent: #a89773;
+    --pass: #7fa87c;
+    --fail: #c37067;
+    --line: #2a2c33;
+  }
+  * { box-sizing: border-box; }
+  body {
+    background: var(--bg);
+    color: var(--fg);
+    font-family: -apple-system, "SF Pro Text", "Inter", system-ui, sans-serif;
+    font-weight: 300;
+    line-height: 1.55;
+    margin: 0;
+    padding: 60px 40px 120px;
+    max-width: 720px;
+    margin: 0 auto;
+  }
+  h1 {
+    font-weight: 200;
+    font-size: 28px;
+    letter-spacing: 0.02em;
+    margin: 0 0 8px;
+  }
+  .lead {
+    color: var(--dim);
+    font-size: 15px;
+    margin-bottom: 48px;
+  }
+  section {
+    border-top: 1px solid var(--line);
+    padding: 32px 0;
+  }
+  section h2 {
+    font-weight: 300;
+    font-size: 18px;
+    letter-spacing: 0.03em;
+    margin: 0 0 6px;
+    color: var(--accent);
+  }
+  section p {
+    color: var(--dim);
+    font-size: 14px;
+    margin: 0 0 20px;
+  }
+  .controls {
+    display: flex;
+    gap: 12px;
+    align-items: center;
+    flex-wrap: wrap;
+    margin: 16px 0;
+  }
+  button {
+    background: transparent;
+    color: var(--fg);
+    border: 1px solid var(--line);
+    padding: 10px 20px;
+    font: inherit;
+    font-size: 14px;
+    letter-spacing: 0.02em;
+    cursor: pointer;
+    transition: border-color 0.15s, color 0.15s;
+  }
+  button:hover:not(:disabled) {
+    border-color: var(--accent);
+    color: var(--accent);
+  }
+  button:disabled {
+    opacity: 0.35;
+    cursor: not-allowed;
+  }
+  .verdict {
+    font-size: 13px;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    padding: 4px 10px;
+    border: 1px solid var(--line);
+  }
+  .verdict.pass { color: var(--pass); border-color: var(--pass); }
+  .verdict.fail { color: var(--fail); border-color: var(--fail); }
+  .verdict.pending { color: var(--dim); }
+  .question {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 12px 0;
+    border-bottom: 1px solid var(--line);
+    font-size: 15px;
+  }
+  .question:last-child { border-bottom: none; }
+  .answer-btns { display: flex; gap: 8px; }
+  .answer-btns button {
+    padding: 6px 14px;
+    font-size: 13px;
+  }
+  .answer-btns button.selected {
+    border-color: var(--accent);
+    color: var(--accent);
+  }
+  .sweep-band {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 10px 0;
+    border-bottom: 1px solid var(--line);
+    font-variant-numeric: tabular-nums;
+    font-size: 14px;
+  }
+  .sweep-band:last-child { border-bottom: none; }
+  .sweep-band .freq { color: var(--fg); }
+  .sweep-band .status { color: var(--dim); font-size: 13px; }
+  .sweep-band.audible .status { color: var(--pass); }
+  .sweep-band.inaudible .status { color: var(--fail); }
+  .sweep-band.testing { color: var(--accent); }
+  .profile {
+    background: rgba(255,255,255,0.02);
+    border: 1px solid var(--line);
+    padding: 20px;
+    font-family: "SF Mono", Menlo, monospace;
+    font-size: 12px;
+    line-height: 1.7;
+    white-space: pre;
+    color: var(--dim);
+  }
+  .profile .key { color: var(--accent); }
+  .warn {
+    background: rgba(195, 112, 103, 0.08);
+    border: 1px solid rgba(195, 112, 103, 0.3);
+    padding: 14px 18px;
+    font-size: 13px;
+    color: #d8938c;
+    margin: 20px 0;
+  }
+</style>
+</head>
+<body>
+
+<h1>Playback screening</h1>
+<div class="lead">
+  Verify the delivery path before recording anything against it. Screening
+  cannot measure — only detect gross failures. Use the same headphones you
+  plan to use for sessions.
+</div>
+
+<section id="reference">
+  <h2>Reference level</h2>
+  <p>Set device volume once against this tone. Comfortable, present, not loud.
+     Do not change device volume after this step.</p>
+  <div class="controls">
+    <button id="ref-play">Play reference tone</button>
+    <button id="ref-stop" disabled>Stop</button>
+    <span id="ref-verdict" class="verdict pending">Not set</span>
+  </div>
+  <div class="controls">
+    <button id="ref-confirm" disabled>Confirm level is comfortable</button>
+  </div>
+</section>
+
+<section id="stereo">
+  <h2>Stereo verification</h2>
+  <p>The four checks below use short tones to detect channel routing failures.
+     Answer each honestly — a wrong answer here will invalidate every binaural
+     configuration.</p>
+  <div class="controls">
+    <button id="stereo-left">Left channel</button>
+    <button id="stereo-right">Right channel</button>
+    <button id="stereo-separated">Separated tones</button>
+    <button id="stereo-phase">Phase test</button>
+    <span id="stereo-verdict" class="verdict pending">Pending</span>
+  </div>
+
+  <div class="question" data-q="left">
+    <span>Did you hear the left-channel tone <b>only on the left</b>?</span>
+    <div class="answer-btns">
+      <button data-a="yes">Yes</button>
+      <button data-a="no">No</button>
+      <button data-a="swapped">Only on the right</button>
+    </div>
+  </div>
+  <div class="question" data-q="right">
+    <span>Did you hear the right-channel tone <b>only on the right</b>?</span>
+    <div class="answer-btns">
+      <button data-a="yes">Yes</button>
+      <button data-a="no">No</button>
+      <button data-a="swapped">Only on the left</button>
+    </div>
+  </div>
+  <div class="question" data-q="separated">
+    <span>Did the two tones stay <b>on their sides</b> (not centered)?</span>
+    <div class="answer-btns">
+      <button data-a="yes">Yes</button>
+      <button data-a="no">No</button>
+    </div>
+  </div>
+  <div class="question" data-q="phase">
+    <span>Did the phase test sound <b>hollow / inside your head</b> (not a normal tone)?</span>
+    <div class="answer-btns">
+      <button data-a="yes">Yes</button>
+      <button data-a="no">No</button>
+    </div>
+  </div>
+</section>
+
+<section id="sweep">
+  <h2>Low-frequency reach</h2>
+  <p>Six tones from 40 Hz to 250 Hz. Some trajectories place carriers below
+     100 Hz; if you cannot hear a band, those trajectories will need to sit
+     at a higher octave, and Deep Repair may not be reachable at all.</p>
+  <div class="controls">
+    <button id="sweep-run">Run sweep</button>
+    <button id="sweep-stop" disabled>Stop</button>
+    <span id="sweep-verdict" class="verdict pending">Pending</span>
+  </div>
+  <div id="sweep-bands"></div>
+</section>
+
+<section id="spatial">
+  <h2>System configuration</h2>
+  <p>Screening cannot inspect operating-system audio settings. Confirm the
+     following are true; if you cannot confirm, the answer is no.</p>
+  <div class="question" data-q="mono">
+    <span>Mono audio is <b>disabled</b> in system accessibility settings.</span>
+    <div class="answer-btns">
+      <button data-a="yes">Yes</button>
+      <button data-a="no">No</button>
+    </div>
+  </div>
+  <div class="question" data-q="spatial">
+    <span>Spatial audio / 3D audio is <b>disabled</b>.</span>
+    <div class="answer-btns">
+      <button data-a="yes">Yes</button>
+      <button data-a="no">No</button>
+    </div>
+  </div>
+  <div class="question" data-q="enhance">
+    <span>Sound enhancement / EQ / bass boost is <b>disabled</b>.</span>
+    <div class="answer-btns">
+      <button data-a="yes">Yes</button>
+      <button data-a="no">No</button>
+    </div>
+  </div>
+  <div class="question" data-q="wired">
+    <span>You are on a <b>wired</b> connection (not Bluetooth).</span>
+    <div class="answer-btns">
+      <button data-a="yes">Yes</button>
+      <button data-a="no">No</button>
+    </div>
+  </div>
+</section>
+
+<section id="profile">
+  <h2>Resulting profile</h2>
+  <p>What the solver will receive. Save this and it becomes the constraint
+     set for every session until you re-run screening.</p>
+  <pre class="profile" id="profile-out">Complete the sections above.</pre>
+  <div class="controls">
+    <button id="save-profile" disabled>Save profile</button>
+  </div>
+</section>
+
+<script>
+"use strict";
+
+// audio context - single instance for all tones
+let ctx = null;
+let currentSource = null;
+
+function getCtx() {
+  if (!ctx) ctx = new (window.AudioContext || window.webkitAudioContext)();
+  if (ctx.state === "suspended") ctx.resume();
+  return ctx;
+}
+
+function stopCurrent() {
+  if (currentSource) {
+    try { currentSource.stop(); } catch (e) {}
+    currentSource = null;
+  }
+}
+
+// tone with per-channel routing and smooth envelope
+function playTone({ freq, channel = "both", duration = 2.0, gain = 0.15,
+                    phaseInvert = false }) {
+  stopCurrent();
+  const c = getCtx();
+  const now = c.currentTime;
+
+  const osc = c.createOscillator();
+  osc.frequency.value = freq;
+  osc.type = "sine";
+
+  const g = c.createGain();
+  const fade = 0.05;
+  g.gain.setValueAtTime(0, now);
+  g.gain.linearRampToValueAtTime(gain, now + fade);
+  g.gain.setValueAtTime(gain, now + duration - fade);
+  g.gain.linearRampToValueAtTime(0, now + duration);
+
+  const merger = c.createChannelMerger(2);
+  const silence = c.createGain();
+  silence.gain.value = 0;
+
+  osc.connect(g);
+  if (channel === "left") {
+    // MDN: ChannelMerger input 0 = channel 0. Empirically on this build,
+    // that maps to physical right on the platforms tested. Swap.
+    g.connect(merger, 0, 1);
+    osc.connect(silence).connect(merger, 0, 0);
+  } else if (channel === "right") {
+    g.connect(merger, 0, 0);
+    osc.connect(silence).connect(merger, 0, 1);
+  } else if (channel === "phase") {
+    // left normal, right inverted -> anti-phase (symmetric, order irrelevant)
+    g.connect(merger, 0, 1);
+    const gInv = c.createGain();
+    gInv.gain.value = -1;
+    g.connect(gInv).connect(merger, 0, 0);
+  } else {
+    g.connect(merger, 0, 0);
+    g.connect(merger, 0, 1);
+  }
+  merger.connect(c.destination);
+
+  osc.start(now);
+  osc.stop(now + duration + 0.01);
+  currentSource = osc;
+  return duration;
+}
+
+function playSeparated(duration = 3.0) {
+  stopCurrent();
+  const c = getCtx();
+  const now = c.currentTime;
+
+  function side(freq, chan) {
+    const osc = c.createOscillator();
+    osc.frequency.value = freq;
+    const g = c.createGain();
+    g.gain.setValueAtTime(0, now);
+    g.gain.linearRampToValueAtTime(0.12, now + 0.05);
+    g.gain.setValueAtTime(0.12, now + duration - 0.05);
+    g.gain.linearRampToValueAtTime(0, now + duration);
+    const merger = c.createChannelMerger(2);
+    const silence = c.createGain(); silence.gain.value = 0;
+    osc.connect(g);
+    if (chan === "left") {
+      g.connect(merger, 0, 1);
+      osc.connect(silence).connect(merger, 0, 0);
+    } else {
+      g.connect(merger, 0, 0);
+      osc.connect(silence).connect(merger, 0, 1);
+    }
+    merger.connect(c.destination);
+    osc.start(now);
+    osc.stop(now + duration + 0.01);
+    return osc;
+  }
+  side(440, "left");
+  side(660, "right");
+}
+
+// ---- reference level ----
+document.getElementById("ref-play").onclick = () => {
+  playTone({ freq: 440, duration: 30, gain: 0.15 });
+  document.getElementById("ref-stop").disabled = false;
+  document.getElementById("ref-confirm").disabled = false;
+};
+document.getElementById("ref-stop").onclick = () => {
+  stopCurrent();
+  document.getElementById("ref-stop").disabled = true;
+};
+document.getElementById("ref-confirm").onclick = () => {
+  stopCurrent();
+  state.reference_level_set = true;
+  document.getElementById("ref-verdict").className = "verdict pass";
+  document.getElementById("ref-verdict").textContent = "Set";
+  document.getElementById("ref-confirm").disabled = true;
+  updateProfile();
+};
+
+// ---- stereo verification ----
+document.getElementById("stereo-left").onclick = () =>
+  playTone({ freq: 440, channel: "left", duration: 2 });
+document.getElementById("stereo-right").onclick = () =>
+  playTone({ freq: 440, channel: "right", duration: 2 });
+document.getElementById("stereo-separated").onclick = () =>
+  playSeparated(3);
+document.getElementById("stereo-phase").onclick = () =>
+  playTone({ freq: 220, channel: "phase", duration: 3 });
+
+// answer buttons
+document.querySelectorAll(".question").forEach(q => {
+  const key = q.dataset.q;
+  q.querySelectorAll("button").forEach(b => {
+    b.onclick = () => {
+      q.querySelectorAll("button").forEach(x => x.classList.remove("selected"));
+      b.classList.add("selected");
+      state.answers[key] = b.dataset.a === "yes";
+      updateVerdicts();
+      updateProfile();
+    };
+  });
+});
+
+// ---- low-frequency sweep ----
+const SWEEP_BANDS = [40, 55, 80, 120, 175, 250];
+const sweepContainer = document.getElementById("sweep-bands");
+SWEEP_BANDS.forEach(f => {
+  const div = document.createElement("div");
+  div.className = "sweep-band";
+  div.dataset.freq = f;
+  div.innerHTML = `<span class="freq">${f} Hz</span>
+    <span class="controls">
+      <button data-play="${f}">Play</button>
+      <button data-hear="${f}" data-v="yes">Heard</button>
+      <button data-hear="${f}" data-v="no">Silent</button>
+    </span>
+    <span class="status">not tested</span>`;
+  sweepContainer.appendChild(div);
+});
+sweepContainer.querySelectorAll("button[data-play]").forEach(b => {
+  b.onclick = () => {
+    const f = parseFloat(b.dataset.play);
+    playTone({ freq: f, duration: 4, gain: 0.20 });
+    document.querySelector(`.sweep-band[data-freq="${f}"] .status`)
+      .textContent = "playing…";
+  };
+});
+sweepContainer.querySelectorAll("button[data-hear]").forEach(b => {
+  b.onclick = () => {
+    const f = parseFloat(b.dataset.hear);
+    const heard = b.dataset.v === "yes";
+    state.sweep[f] = heard;
+    const div = document.querySelector(`.sweep-band[data-freq="${f}"]`);
+    div.classList.remove("audible", "inaudible");
+    div.classList.add(heard ? "audible" : "inaudible");
+    div.querySelector(".status").textContent = heard ? "audible" : "not audible";
+    updateProfile();
+  };
+});
+document.getElementById("sweep-run").onclick = () => {
+  // sequential play with pauses so the user rates each
+  document.getElementById("sweep-run").disabled = true;
+  document.getElementById("sweep-stop").disabled = false;
+  document.querySelector(`.sweep-band[data-freq="${SWEEP_BANDS[0]}"] button[data-play]`).click();
+};
+document.getElementById("sweep-stop").onclick = () => {
+  stopCurrent();
+  document.getElementById("sweep-run").disabled = false;
+  document.getElementById("sweep-stop").disabled = true;
+};
+
+// ---- state ----
+const state = {
+  reference_level_set: false,
+  answers: {},
+  sweep: {},
+};
+
+function updateVerdicts() {
+  const stereoKeys = ["left", "right", "separated"];
+  const swappedLR = state.answers.left === "swapped" && state.answers.right === "swapped";
+  const stereoCorrect = state.answers.left === true && state.answers.right === true
+    && state.answers.separated === true;
+  const phaseWeird = state.answers.phase === true;
+  const stereoVerdict = document.getElementById("stereo-verdict");
+  if (stereoKeys.every(k => k in state.answers)) {
+    if (stereoCorrect && phaseWeird) {
+      stereoVerdict.className = "verdict pass";
+      stereoVerdict.textContent = "Verified";
+    } else if (swappedLR && phaseWeird) {
+      stereoVerdict.className = "verdict pass";
+      stereoVerdict.textContent = "Verified (channels swapped)";
+    } else {
+      stereoVerdict.className = "verdict fail";
+      stereoVerdict.textContent = "Failed";
+    }
+  }
+  const sweepDone = SWEEP_BANDS.every(f => f in state.sweep);
+  const sweepVerdict = document.getElementById("sweep-verdict");
+  if (sweepDone) {
+    const lowest = SWEEP_BANDS.find(f => state.sweep[f]);
+    sweepVerdict.className = "verdict " + (lowest ? "pass" : "fail");
+    sweepVerdict.textContent = lowest ? `Low: ${lowest} Hz` : "No low output";
+  }
+}
+
+function buildProfile() {
+  const stereoCorrect = state.answers.left === true && state.answers.right === true
+    && state.answers.separated === true;
+  const swappedLR = state.answers.left === "swapped" && state.answers.right === "swapped";
+  const stereoOk = (stereoCorrect || swappedLR) && state.answers.phase === true;
+  const lowest_audible = SWEEP_BANDS.find(f => state.sweep[f]) || null;
+  const spatial_off = state.answers.spatial === true;
+  const mono_off = state.answers.mono === true;
+  const enhance_off = state.answers.enhance === true;
+  const wired = state.answers.wired === true;
+
+  const confidence = (() => {
+    let c = 0;
+    if (stereoOk) c += 0.30;
+    if (lowest_audible) c += 0.15;
+    if (spatial_off) c += 0.15;
+    if (mono_off) c += 0.10;
+    if (enhance_off) c += 0.10;
+    if (wired) c += 0.10;
+    if (state.reference_level_set) c += 0.10;
+    return Math.min(0.75, c);       // never above 0.75 without measurement hw
+  })();
+
+  return {
+    device_id: "user_screened",
+    mode: "headphones",
+    verified_stereo: stereoOk,
+    channels_swapped: swappedLR,
+    usable_band: {
+      low_hz: lowest_audible || 200,
+      high_hz: 18000,
+    },
+    distortion_status: "screened",
+    spatial_processing: spatial_off ? "disabled" : "unknown",
+    mono_processing: mono_off ? "disabled" : "unknown",
+    connection: wired ? "wired" : "bluetooth_or_unknown",
+    reference_level_set: state.reference_level_set,
+    calibration_confidence: Math.round(confidence * 100) / 100,
+    last_verified_at: new Date().toISOString(),
+  };
+}
+
+function updateProfile() {
+  const p = buildProfile();
+  const pretty = JSON.stringify(p, null, 2)
+    .replace(/"([^"]+)":/g, '<span class="key">$1</span>:');
+  document.getElementById("profile-out").innerHTML = pretty;
+  document.getElementById("save-profile").disabled =
+    !state.reference_level_set ||
+    Object.keys(state.answers).length < 8 ||
+    Object.keys(state.sweep).length < SWEEP_BANDS.length;
+}
+
+document.getElementById("save-profile").onclick = () => {
+  const profile = buildProfile();
+  const blob = new Blob([JSON.stringify(profile, null, 2)],
+                        { type: "application/json" });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = "playback_profile.json";
+  a.click();
+};
+
+updateProfile();
+</script>
+</body>
+</html>

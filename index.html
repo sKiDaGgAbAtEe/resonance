@@ -1,0 +1,819 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Resonance</title>
+<style>
+:root {
+  --bg: #0e0f13;
+  --bg-panel: #14161c;
+  --fg: #d4d6dc;
+  --dim: #7a7d87;
+  --dim-2: #4f525a;
+  --accent: #a89773;
+  --accent-soft: #6b5f4a;
+  --pass: #7fa87c;
+  --fail: #c37067;
+  --line: #2a2c33;
+  --line-soft: #1e2027;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; padding: 0; background: var(--bg); color: var(--fg);
+  font-family: -apple-system, "SF Pro Text", "Inter", system-ui, sans-serif;
+  font-weight: 300; line-height: 1.55; overflow-x: hidden; }
+
+/* ── Layout ─────────────────────────────────────────────────────────── */
+
+.app { min-height: 100vh; }
+.view { display: none; padding: 40px 24px 80px; max-width: 720px;
+  margin: 0 auto; animation: fade 0.5s ease; }
+.view.active { display: block; }
+@keyframes fade { from { opacity: 0; } to { opacity: 1; } }
+
+header { text-align: center; padding: 60px 0 40px; letter-spacing: 0.2em;
+  font-size: 12px; text-transform: uppercase; color: var(--dim); }
+h1 { font-weight: 200; font-size: 32px; letter-spacing: 0.02em;
+  margin: 0 0 12px; text-align: center; }
+.subtitle { text-align: center; color: var(--dim); font-size: 15px;
+  margin-bottom: 48px; }
+
+.trajectories { display: grid; gap: 12px; }
+.card { background: var(--bg-panel); border: 1px solid var(--line);
+  padding: 24px 28px; cursor: pointer; transition: all 0.2s;
+  display: flex; flex-direction: column; gap: 8px; }
+.card:hover { border-color: var(--accent-soft); transform: translateY(-1px); }
+.card.selected { border-color: var(--accent); }
+.card .name { font-size: 18px; letter-spacing: 0.02em; color: var(--fg); }
+.card .question { font-size: 14px; color: var(--dim); font-style: italic; }
+.card .gravity { font-size: 12px; color: var(--accent-soft);
+  letter-spacing: 0.08em; text-transform: uppercase; margin-top: 4px; }
+
+.controls-row { display: flex; align-items: center; gap: 16px; margin-top: 32px;
+  justify-content: space-between; }
+.duration { display: flex; align-items: center; gap: 12px; }
+.duration select { background: transparent; color: var(--fg); font: inherit;
+  border: 1px solid var(--line); padding: 10px 14px; }
+button.primary { background: transparent; color: var(--fg);
+  border: 1px solid var(--accent); padding: 12px 28px; font: inherit;
+  font-size: 14px; letter-spacing: 0.06em; text-transform: uppercase;
+  cursor: pointer; transition: all 0.2s; }
+button.primary:hover { background: rgba(168, 151, 115, 0.08);
+  color: var(--accent); }
+button.primary:disabled { opacity: 0.3; cursor: not-allowed; }
+
+button.ghost { background: transparent; color: var(--dim);
+  border: 1px solid var(--line); padding: 10px 20px; font: inherit;
+  font-size: 13px; letter-spacing: 0.05em; cursor: pointer;
+  transition: all 0.2s; }
+button.ghost:hover { color: var(--fg); border-color: var(--dim); }
+
+
+  margin-top: 60px; letter-spacing: 0.08em; }
+.footer a { color: var(--dim); text-decoration: none; margin: 0 8px; }
+.footer a:hover { color: var(--accent); }
+
+/* ── Session view ───────────────────────────────────────────────────── */
+
+.session-view { padding-top: 0; }
+.session-view.active { display: flex; flex-direction: column;
+  align-items: center; justify-content: center; min-height: 100vh; }
+
+.trajectory-title { text-align: center; margin-bottom: 8px; }
+.trajectory-title .name { font-size: 20px; font-weight: 200;
+  letter-spacing: 0.04em; }
+.trajectory-title .phase { color: var(--accent); font-size: 12px;
+  letter-spacing: 0.15em; text-transform: uppercase; margin-top: 4px; }
+
+.field-container { position: relative; width: 340px; height: 340px;
+  margin: 40px auto; }
+
+svg.resonance-field { width: 100%; height: 100%; }
+svg.breath-ring { position: absolute; top: 0; left: 0; width: 100%;
+  height: 100%; pointer-events: none; }
+
+.time { text-align: center; color: var(--dim); font-size: 13px;
+  letter-spacing: 0.1em; font-variant-numeric: tabular-nums; margin-top: 20px; }
+
+.mark-btn { display: block; margin: 30px auto 0; width: 90px; height: 90px;
+  border-radius: 50%; border: 1px solid var(--accent-soft);
+  background: transparent; color: var(--accent); font: inherit;
+  font-size: 12px; letter-spacing: 0.2em; text-transform: uppercase;
+  cursor: pointer; transition: all 0.15s; }
+.mark-btn:hover { background: rgba(168, 151, 115, 0.06);
+  border-color: var(--accent); transform: scale(1.03); }
+.mark-btn:active { transform: scale(0.96); background: rgba(168, 151, 115, 0.15); }
+.mark-btn.flashed { border-color: var(--fg); color: var(--fg); }
+
+.session-controls { margin-top: 40px; display: flex; gap: 16px;
+  justify-content: center; }
+
+/* ── Doorway (Tier 1 reflection) ────────────────────────────────────── */
+
+.doorway { max-width: 520px; margin: 0 auto; padding: 60px 20px; }
+.doorway h2 { font-weight: 200; font-size: 24px; letter-spacing: 0.02em;
+  text-align: center; margin-bottom: 8px; }
+.doorway .subtitle { margin-bottom: 40px; }
+
+.bipolar { margin-bottom: 32px; }
+.bipolar-labels { display: flex; justify-content: space-between;
+  font-size: 13px; color: var(--dim); margin-bottom: 10px;
+  letter-spacing: 0.03em; }
+.bipolar-labels .left { color: var(--dim); }
+.bipolar-labels .right { color: var(--dim); }
+.slider-track { position: relative; width: 100%; height: 3px;
+  background: var(--line); border-radius: 2px; cursor: pointer; }
+.slider-thumb { position: absolute; top: 50%; width: 14px; height: 14px;
+  background: var(--accent); border-radius: 50%; transform: translate(-50%, -50%);
+  cursor: grab; transition: background 0.15s; }
+.slider-thumb:active { cursor: grabbing; background: var(--fg); }
+.slider-thumb.default { background: var(--dim-2); }
+
+.doorway textarea { width: 100%; background: var(--bg-panel);
+  border: 1px solid var(--line); color: var(--fg); font: inherit;
+  padding: 14px 18px; resize: vertical; min-height: 100px;
+  font-size: 14px; margin-top: 20px; }
+.doorway textarea::placeholder { color: var(--dim-2); font-style: italic; }
+.doorway textarea:focus { outline: none; border-color: var(--accent-soft); }
+
+.timer-hint { font-size: 12px; color: var(--dim-2); text-align: center;
+  margin-top: 24px; letter-spacing: 0.08em; }
+</style>
+</head>
+<body>
+
+<div class="app">
+
+<!-- ── DEFAULT VIEW ─────────────────────────────────────────────────── -->
+<div class="view active" id="view-default">
+  <header>RESONANCE</header>
+  <h1>Where are you trying to arrive?</h1>
+  <div class="subtitle">Choose a destination.</div>
+  <div class="trajectories" id="traj-list">Loading…</div>
+
+  <div class="controls-row">
+    <div class="duration">
+      <span style="color:var(--dim);font-size:13px;letter-spacing:0.05em;">Duration</span>
+      <select id="duration">
+        <option value="300">5 minutes</option>
+        <option value="600">10 minutes</option>
+        <option value="900" selected>15 minutes</option>
+        <option value="1200">20 minutes</option>
+        <option value="1800">30 minutes</option>
+      </select>
+    </div>
+    <button class="primary" id="begin-btn" disabled>Begin</button>
+  </div>
+
+  <div class="footer">
+    <a href="/screening" target="_blank">Screening</a>
+    <span style="color:var(--dim-2)">·</span>
+    <a href="#" onclick="showFreeze(event)">Freeze adaptation</a>
+    <span style="color:var(--dim-2)">·</span>
+    <a href="#" onclick="showHistory(event)">History</a>
+  </div>
+</div>
+
+<!-- ── SESSION VIEW ─────────────────────────────────────────────────── -->
+<div class="view session-view" id="view-session">
+  <div class="trajectory-title">
+    <div class="name" id="session-name">—</div>
+    <div class="phase" id="session-phase">Arrival</div>
+  </div>
+
+  <div class="field-container">
+    <svg class="resonance-field" viewBox="0 0 340 340" id="field-svg">
+      <!-- three role nodes + center attractor -->
+      <defs>
+        <radialGradient id="glow-accent">
+          <stop offset="0%" stop-color="#a89773" stop-opacity="0.9"/>
+          <stop offset="50%" stop-color="#a89773" stop-opacity="0.3"/>
+          <stop offset="100%" stop-color="#a89773" stop-opacity="0"/>
+        </radialGradient>
+        <radialGradient id="glow-node">
+          <stop offset="0%" stop-color="#d4d6dc" stop-opacity="0.85"/>
+          <stop offset="60%" stop-color="#d4d6dc" stop-opacity="0.15"/>
+          <stop offset="100%" stop-color="#d4d6dc" stop-opacity="0"/>
+        </radialGradient>
+        <filter id="soft-blur"><feGaussianBlur stdDeviation="0.5"/></filter>
+      </defs>
+
+      <!-- role connection triangle, subtle -->
+      <polygon id="tri" points="170,80 90,240 250,240" fill="none"
+        stroke="#2a2c33" stroke-width="0.5" opacity="0.6"/>
+
+      <!-- role nodes -->
+      <g id="node-foundation">
+        <circle cx="170" cy="80" r="40" fill="url(#glow-node)" opacity="0.8"/>
+        <circle cx="170" cy="80" r="3" fill="#d4d6dc"/>
+        <text x="170" y="45" fill="#4f525a" font-size="10"
+          letter-spacing="0.15em" text-anchor="middle">FOUNDATION</text>
+      </g>
+      <g id="node-catalyst">
+        <circle cx="90" cy="240" r="40" fill="url(#glow-node)" opacity="0.8"/>
+        <circle cx="90" cy="240" r="3" fill="#d4d6dc"/>
+        <text x="90" y="285" fill="#4f525a" font-size="10"
+          letter-spacing="0.15em" text-anchor="middle">CATALYST</text>
+      </g>
+      <g id="node-horizon">
+        <circle cx="250" cy="240" r="40" fill="url(#glow-node)" opacity="0.8"/>
+        <circle cx="250" cy="240" r="3" fill="#d4d6dc"/>
+        <text x="250" y="285" fill="#4f525a" font-size="10"
+          letter-spacing="0.15em" text-anchor="middle">HORIZON</text>
+      </g>
+
+      <!-- center attractor -->
+      <g id="attractor">
+        <circle cx="170" cy="180" r="60" fill="url(#glow-accent)" opacity="0.6"
+          filter="url(#soft-blur)"/>
+        <circle cx="170" cy="180" r="5" fill="#a89773"/>
+      </g>
+    </svg>
+
+    <!-- breath ring overlay -->
+    <svg class="breath-ring" viewBox="0 0 340 340">
+      <circle id="breath" cx="170" cy="180" r="130" fill="none"
+        stroke="#a89773" stroke-width="0.5" stroke-opacity="0.3"/>
+    </svg>
+  </div>
+
+  <div class="time" id="time-display">0:00 / 15:00</div>
+
+  <button class="mark-btn" id="mark-btn" title="Something happened">
+    <span>MARK</span>
+  </button>
+
+  <div class="session-controls">
+    <button class="ghost" id="end-session-btn">End session</button>
+  </div>
+</div>
+
+<!-- ── DOORWAY (post-session) ────────────────────────────────────────── -->
+<div class="view" id="view-doorway">
+  <div class="doorway">
+    <h2>How was that?</h2>
+    <div class="subtitle">Drag if it moved. Skip if it didn't.</div>
+
+    <div class="bipolar" data-axis="body">
+      <div class="bipolar-labels">
+        <span class="left">contracted</span>
+        <span class="right">expanded</span>
+      </div>
+      <div class="slider-track"><div class="slider-thumb default" style="left:50%"></div></div>
+    </div>
+
+    <div class="bipolar" data-axis="attention">
+      <div class="bipolar-labels">
+        <span class="left">foggy</span>
+        <span class="right">clear</span>
+      </div>
+      <div class="slider-track"><div class="slider-thumb default" style="left:50%"></div></div>
+    </div>
+
+    <div class="bipolar" data-axis="emotion">
+      <div class="bipolar-labels">
+        <span class="left">closed</span>
+        <span class="right">accessible</span>
+      </div>
+      <div class="slider-track"><div class="slider-thumb default" style="left:50%"></div></div>
+    </div>
+
+    <div class="bipolar" data-axis="agency">
+      <div class="bipolar-labels">
+        <span class="left">less myself</span>
+        <span class="right">more myself</span>
+      </div>
+      <div class="slider-track"><div class="slider-thumb default" style="left:50%"></div></div>
+    </div>
+
+    <div class="bipolar" data-axis="field">
+      <div class="bipolar-labels">
+        <span class="left">fragmented</span>
+        <span class="right">integrated</span>
+      </div>
+      <div class="slider-track"><div class="slider-thumb default" style="left:50%"></div></div>
+    </div>
+
+    <textarea id="doorway-note"
+      placeholder="A few words, if any."></textarea>
+
+    <div class="controls-row" style="justify-content:center;gap:20px;">
+      <button class="ghost" id="doorway-skip">Skip</button>
+      <button class="primary" id="doorway-save">Save</button>
+    </div>
+
+    <div class="timer-hint">
+      This closes automatically in <span id="doorway-timer">40</span> seconds.
+    </div>
+  </div>
+</div>
+
+</div><!-- .app -->
+
+
+<script>
+"use strict";
+
+// ─────────────────────────────────────────────────────────────────────
+// State
+// ─────────────────────────────────────────────────────────────────────
+
+const S = {
+  trajectories: {},
+  selected: null,
+  duration: 900,
+  session: null,       // { id, trajectory, config, wav_url, audio, started_at, duration_sec, segments }
+  audio: null,
+  currentSegment: "",
+  timer: null,
+  doorwayCountdown: 40,
+  doorwayTimer: null,
+  marks: [],
+  reflection: {},
+};
+
+// ─────────────────────────────────────────────────────────────────────
+// Views
+// ─────────────────────────────────────────────────────────────────────
+
+function switchView(id) {
+  document.querySelectorAll(".view").forEach(v => v.classList.remove("active"));
+  document.getElementById(id).classList.add("active");
+}
+
+// ─────────────────────────────────────────────────────────────────────
+// Default view — load trajectories
+// ─────────────────────────────────────────────────────────────────────
+
+async function loadTrajectories() {
+  try {
+    const r = await fetch("/trajectories");
+    const trajs = await r.json();
+    S.trajectories = trajs;
+    const list = document.getElementById("traj-list");
+    list.innerHTML = "";
+    for (const [key, t] of Object.entries(trajs)) {
+      const card = document.createElement("div");
+      card.className = "card";
+      card.dataset.key = key;
+      card.innerHTML = `
+        <div class="name">${t.name}</div>
+        <div class="question">${t.question || ""}</div>
+        <div class="gravity">${t.gravity.qualifier} · ${t.gravity.basin}</div>`;
+      card.onclick = () => selectTrajectory(key);
+      list.appendChild(card);
+    }
+  } catch (e) {
+    document.getElementById("traj-list").innerHTML =
+      `<div style="color:var(--fail);padding:20px;">
+        Could not reach server: ${e.message}<br>
+        <small style="color:var(--dim)">Is the brain running on port 8004?</small>
+      </div>`;
+  }
+}
+
+function selectTrajectory(key) {
+  S.selected = key;
+  document.querySelectorAll(".card").forEach(c =>
+    c.classList.toggle("selected", c.dataset.key === key));
+  document.getElementById("begin-btn").disabled = false;
+}
+
+document.getElementById("duration").onchange = e =>
+  S.duration = parseInt(e.target.value);
+
+document.getElementById("begin-btn").onclick = beginSession;
+
+// ─────────────────────────────────────────────────────────────────────
+// Session start
+// ─────────────────────────────────────────────────────────────────────
+
+async function beginSession() {
+  const btn = document.getElementById("begin-btn");
+  btn.disabled = true;
+  btn.textContent = "Rendering…";
+
+  try {
+    // 1. Render the audio
+    const rr = await fetch("/render", {
+      method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        trajectory: S.selected,
+        duration_sec: S.duration,
+      })
+    });
+    const rd = await rr.json();
+    if (!rr.ok) throw new Error(rd.detail || "render failed");
+
+    // 2. Create session record
+    const sr = await fetch("/sessions", {
+      method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        trajectory: S.selected,
+        render_id: rd.render_id,
+        duration_sec: S.duration,
+      })
+    });
+    const sd = await sr.json();
+    if (!sr.ok) throw new Error(sd.detail || "session create failed");
+
+    S.session = {
+      id: sd.session_id,
+      trajectory: S.selected,
+      config: rd.config,
+      wav_url: rd.wav_url,
+      started_at: Date.now() / 1000,
+      duration_sec: S.duration,
+      segments: null,   // filled below
+    };
+
+    // 3. Compute segment timing from trajectory shape
+    const traj = S.trajectories[S.selected];
+    const shapeName = traj.shape;
+    const sr2 = await fetch("/solve/" + S.selected);
+    const sdata = await sr2.json();
+    // segments come from the shape; we need to fetch them once. For now,
+    // use the same shape definitions inline (matches knowledge/shapes.json).
+    S.session.segments = SHAPES[shapeName].map(s => ({
+      name: s.name, proportion: s.p,
+      F: s.F, C: s.C, H: s.H,
+    }));
+
+    // Fetch the full audio file as a blob first — prevents 206 partial
+    // content issues where the browser stops fetching before the final segment
+    const audioBlob = await fetch(rd.wav_url).then(r => r.blob());
+    const audioBlobUrl = URL.createObjectURL(audioBlob);
+    const audio = new Audio(audioBlobUrl);
+    audio.preload = "auto";
+    S.audio = audio;
+    S.audio._blobUrl = audioBlobUrl; // keep reference for cleanup
+
+    // Wait for buffer
+    await new Promise((resolve) => {
+      if (audio.readyState >= 3) { resolve(); return; }
+      audio.addEventListener("canplaythrough", resolve, { once: true });
+      audio.addEventListener("error", resolve, { once: true });
+      setTimeout(resolve, 10000);
+    });
+
+    // 5. Switch view and start playback
+    document.getElementById("session-name").textContent =
+      S.trajectories[S.selected].name;
+    switchView("view-session");
+
+    audio.play().catch(e => {
+      alert("Playback blocked: " + e.message + "\nClick anywhere to allow audio.");
+    });
+
+    S.timer = setInterval(updateSession, 100);
+
+  } catch (e) {
+    btn.disabled = false;
+    btn.textContent = "Begin";
+    alert("Could not start session: " + e.message);
+  }
+}
+
+// segment shapes (mirrors knowledge/shapes.json; embedded for the UI)
+const SHAPES = {
+  descent: [
+    {name:"arrival",p:0.20,F:1.0,C:0.0,H:0.0},
+    {name:"settle",p:0.30,F:0.9,C:0.4,H:0.0},
+    {name:"deepen",p:0.20,F:0.8,C:0.5,H:0.15},
+    {name:"rest",p:0.18,F:0.7,C:0.0,H:0.5},
+    {name:"silence",p:0.12,F:0.0,C:0.0,H:0.0},
+  ],
+  threshold: [
+    {name:"arrival",p:0.20,F:1.0,C:0.0,H:0.0},
+    {name:"open",p:0.20,F:0.8,C:0.6,H:0.2},
+    {name:"hold",p:0.35,F:0.6,C:0.5,H:0.7},
+    {name:"close",p:0.15,F:0.8,C:0.0,H:0.4},
+    {name:"silence",p:0.10,F:0.0,C:0.0,H:0.0},
+  ],
+  contain_unbind_integrate: [
+    {name:"arrival",p:0.20,F:1.0,C:0.0,H:0.0},
+    {name:"engage",p:0.30,F:0.9,C:0.8,H:0.0},
+    {name:"turn",p:0.15,F:0.9,C:0.6,H:0.4},
+    {name:"integrate",p:0.25,F:0.7,C:0.0,H:0.8},
+    {name:"silence",p:0.10,F:0.0,C:0.0,H:0.0},
+  ],
+  spiral: [
+    {name:"arrival",p:0.15,F:1.0,C:0.0,H:0.0},
+    {name:"release_1",p:0.15,F:0.9,C:0.7,H:0.0},
+    {name:"return_1",p:0.10,F:1.0,C:0.2,H:0.3},
+    {name:"release_2",p:0.15,F:0.9,C:0.8,H:0.0},
+    {name:"return_2",p:0.10,F:1.0,C:0.2,H:0.4},
+    {name:"integrate",p:0.25,F:0.7,C:0.0,H:0.9},
+    {name:"silence",p:0.10,F:0.0,C:0.0,H:0.0},
+  ],
+  wave: [
+    {name:"arrival",p:0.15,F:1.0,C:0.0,H:0.0},
+    {name:"expand_1",p:0.20,F:0.7,C:0.3,H:0.7},
+    {name:"return_1",p:0.15,F:1.0,C:0.0,H:0.3},
+    {name:"expand_2",p:0.20,F:0.7,C:0.3,H:0.8},
+    {name:"return_2",p:0.20,F:1.0,C:0.0,H:0.3},
+    {name:"silence",p:0.10,F:0.0,C:0.0,H:0.0},
+  ],
+};
+
+// ─────────────────────────────────────────────────────────────────────
+// Session loop
+// ─────────────────────────────────────────────────────────────────────
+
+function updateSession() {
+  if (!S.session || !S.audio) return;
+  const t = S.audio.currentTime;
+  const dur = S.session.duration_sec;
+  const pct = t / dur;
+
+  // update time display
+  document.getElementById("time-display").textContent =
+    `${fmtTime(t)} / ${fmtTime(dur)}`;
+
+  // current segment
+  let cum = 0;
+  let currentSeg = null;
+  let currentSegProgress = 0;
+  for (const seg of S.session.segments) {
+    const segLen = seg.proportion * dur;
+    if (t < cum + segLen) {
+      currentSeg = seg;
+      currentSegProgress = (t - cum) / segLen;
+      break;
+    }
+    cum += segLen;
+  }
+  if (!currentSeg) currentSeg = S.session.segments[S.session.segments.length - 1];
+
+  if (currentSeg.name !== S.currentSegment) {
+    S.currentSegment = currentSeg.name;
+    document.getElementById("session-phase").textContent =
+      currentSeg.name.replace(/_/g, " ");
+  }
+
+  // node opacities driven by segment weights
+  setNodeIntensity("foundation", currentSeg.F);
+  setNodeIntensity("catalyst", currentSeg.C);
+  setNodeIntensity("horizon", currentSeg.H);
+
+  // attractor position: weighted centroid, falls back to center during silence
+  const total = currentSeg.F + currentSeg.C + currentSeg.H;
+  let cx, cy;
+  if (total < 0.001) {
+    // silence — drift attractor to geometric center
+    cx = 170; cy = 187;
+  } else {
+    cx = (170 * currentSeg.F + 90 * currentSeg.C + 250 * currentSeg.H) / total;
+    cy = (80 * currentSeg.F + 240 * currentSeg.C + 240 * currentSeg.H) / total;
+  }
+  const attractor = document.getElementById("attractor");
+  attractor.querySelector("circle:first-child").setAttribute("cx", cx);
+  attractor.querySelector("circle:first-child").setAttribute("cy", cy);
+  attractor.querySelector("circle:last-child").setAttribute("cx", cx);
+  attractor.querySelector("circle:last-child").setAttribute("cy", cy);
+
+  // breath ring — one full cycle every 8 seconds (settled pace)
+  const breathPhase = (t % 8) / 8;   // 0..1
+  const breathScale = 1 + 0.15 * Math.sin(breathPhase * 2 * Math.PI);
+  document.getElementById("breath").setAttribute("r", 130 * breathScale);
+
+  // session ended
+  if (S.audio.ended || t >= dur) {
+    endSession(false);
+  }
+}
+
+function fmtTime(sec) {
+  const m = Math.floor(sec / 60);
+  const s = Math.floor(sec % 60);
+  return `${m}:${s.toString().padStart(2, "0")}`;
+}
+
+function setNodeIntensity(role, weight) {
+  const g = document.getElementById("node-" + role);
+  if (!g) return;
+  g.style.opacity = 0.3 + weight * 0.7;
+}
+
+// ─────────────────────────────────────────────────────────────────────
+// Mark button
+// ─────────────────────────────────────────────────────────────────────
+
+document.getElementById("mark-btn").onclick = async () => {
+  if (!S.session) return;
+  const elapsed = S.audio ? S.audio.currentTime : 0;
+
+  // visual feedback
+  const btn = document.getElementById("mark-btn");
+  btn.classList.add("flashed");
+  setTimeout(() => btn.classList.remove("flashed"), 200);
+
+  // snapshot everything sounding right now
+  const seg = S.session.segments.find(s => s.name === S.currentSegment) || {};
+  const snapshot = {
+    segment: S.currentSegment,
+    F: seg.F || 0, C: seg.C || 0, H: seg.H || 0,
+    config: S.session.config,
+    elapsed_sec: elapsed,
+  };
+
+  S.marks.push({ at: elapsed, snapshot });
+
+  try {
+    await fetch(`/sessions/${S.session.id}/mark`, {
+      method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        elapsed_sec: elapsed,
+        segment: S.currentSegment,
+        config_snapshot: snapshot,
+      })
+    });
+  } catch (e) {
+    // silent failure ok — the mark is preserved locally
+    console.warn("mark save failed", e);
+  }
+};
+
+// ─────────────────────────────────────────────────────────────────────
+// End session
+// ─────────────────────────────────────────────────────────────────────
+
+document.getElementById("end-session-btn").onclick = () => endSession(true);
+
+function endSession(userInitiated) {
+  if (S.timer) { clearInterval(S.timer); S.timer = null; }
+  if (S.audio) {
+    S.audio.pause();
+    S.audio.currentTime = 0;
+    if (S.audio._blobUrl) {
+      URL.revokeObjectURL(S.audio._blobUrl);
+      S.audio._blobUrl = null;
+    }
+  }
+  // mark complete only when audio finished naturally
+  if (!userInitiated && S.session) {
+    fetch(`/sessions/${S.session.id}/complete`, { method: "POST" })
+      .catch(err => console.warn("complete flag not set:", err));
+  }
+  openDoorway();
+}
+
+// ─────────────────────────────────────────────────────────────────────
+// Doorway
+// ─────────────────────────────────────────────────────────────────────
+
+function openDoorway() {
+  S.reflection = {};
+  document.getElementById("doorway-note").value = "";
+  document.querySelectorAll(".slider-thumb").forEach(t => {
+    t.style.left = "50%";
+    t.classList.add("default");
+  });
+  S.doorwayCountdown = 40;
+  updateDoorwayTimer();
+  S.doorwayTimer = setInterval(() => {
+    S.doorwayCountdown--;
+    updateDoorwayTimer();
+    if (S.doorwayCountdown <= 0) {
+      clearInterval(S.doorwayTimer);
+      saveDoorway(true);
+    }
+  }, 1000);
+  switchView("view-doorway");
+}
+
+function updateDoorwayTimer() {
+  document.getElementById("doorway-timer").textContent =
+    Math.max(0, S.doorwayCountdown);
+}
+
+// bipolar sliders
+document.querySelectorAll(".bipolar").forEach(bp => {
+  const axis = bp.dataset.axis;
+  const track = bp.querySelector(".slider-track");
+  const thumb = bp.querySelector(".slider-thumb");
+  let dragging = false;
+  const updatePos = e => {
+    const rect = track.getBoundingClientRect();
+    const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+    const x = Math.max(0, Math.min(rect.width, clientX - rect.left));
+    const pct = x / rect.width;
+    thumb.style.left = (pct * 100) + "%";
+    thumb.classList.remove("default");
+    // convert to -1..1 (bipolar)
+    S.reflection[axis] = (pct - 0.5) * 2;
+  };
+  const start = e => { dragging = true; updatePos(e); e.preventDefault(); };
+  const move = e => { if (dragging) updatePos(e); };
+  const end = () => { dragging = false; };
+  track.addEventListener("mousedown", start);
+  track.addEventListener("touchstart", start);
+  document.addEventListener("mousemove", move);
+  document.addEventListener("touchmove", move);
+  document.addEventListener("mouseup", end);
+  document.addEventListener("touchend", end);
+});
+
+document.getElementById("doorway-save").onclick = () => saveDoorway(false);
+document.getElementById("doorway-skip").onclick = () => finishDoorway();
+
+async function saveDoorway(auto) {
+  clearInterval(S.doorwayTimer);
+  const note = document.getElementById("doorway-note").value.trim();
+
+  if (Object.keys(S.reflection).length === 0 && !note) {
+    finishDoorway();
+    return;
+  }
+
+  try {
+    await fetch(`/sessions/${S.session.id}/reflection`, {
+      method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        tier: 1,
+        payload: {
+          axes: S.reflection,
+          note: note,
+          auto_closed: auto,
+        },
+      })
+    });
+  } catch (e) {
+    console.warn("reflection save failed", e);
+  }
+  finishDoorway();
+}
+
+function finishDoorway() {
+  clearInterval(S.doorwayTimer);
+  S.session = null;
+  S.marks = [];
+  S.currentSegment = "";
+  document.getElementById("begin-btn").disabled = true;
+  document.getElementById("begin-btn").textContent = "Begin";
+  document.querySelectorAll(".card").forEach(c => c.classList.remove("selected"));
+  S.selected = null;
+  switchView("view-default");
+}
+
+// ─────────────────────────────────────────────────────────────────────
+// Footer actions
+// ─────────────────────────────────────────────────────────────────────
+
+async function showFreeze(e) {
+  e.preventDefault();
+  try {
+    const r = await fetch("/ceilings");
+    const d = await r.json();
+    const frozen = d.adaptation_frozen;
+    if (confirm(
+      frozen
+        ? "Adaptation is currently FROZEN. Unfreeze? The Steward will resume proposing changes."
+        : "Freeze adaptation? The Steward will stop proposing changes until you unfreeze."
+    )) {
+      await fetch("/freeze", {
+        method: "POST", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ frozen: !frozen }),
+      });
+    }
+  } catch (err) {
+    alert("Could not toggle freeze: " + err.message);
+  }
+}
+
+async function showHistory(e) {
+  e.preventDefault();
+  try {
+    const r = await fetch("/history?limit=30");
+    const rows = await r.json();
+    if (!rows.length) {
+      alert("No sessions yet.");
+      return;
+    }
+    // build a simple text summary — proper history view UI later
+    const lines = ["Recent sessions:\n"];
+    for (const s of rows) {
+      const when = new Date(s.started_at * 1000).toLocaleString();
+      const traj = (S.trajectories[s.trajectory] || {}).name || s.trajectory;
+      const dur = Math.round(s.duration_sec / 60);
+      let vec = "";
+      if (s.R !== null || s.E !== null || s.I !== null) {
+        const fmt = v => v === null ? "  · " : (v >= 0 ? "+" : "") + v.toFixed(2);
+        vec = `\n    R${fmt(s.R)} M${fmt(s.M)} E${fmt(s.E)} I${fmt(s.I)} K${fmt(s.K)} X${fmt(s.X)} P${fmt(s.P)}`;
+      }
+      lines.push(`${when}  ${traj}  ${dur}min${vec}`);
+    }
+    alert(lines.join("\n\n"));
+  } catch (err) {
+    alert("Could not load history: " + err.message);
+  }
+}
+
+// ─────────────────────────────────────────────────────────────────────
+// Boot
+// ─────────────────────────────────────────────────────────────────────
+
+loadTrajectories();
+</script>
+</body>
+</html>
