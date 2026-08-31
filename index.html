@@ -108,6 +108,21 @@ svg.breath-ring { position: absolute; top: 0; left: 0; width: 100%;
 .session-controls { margin-top: 40px; display: flex; gap: 16px;
   justify-content: center; }
 
+
+.vol-row { display: flex; align-items: center; gap: 12px; justify-content: center;
+  margin-top: 16px; }
+.vol-row label { font-size: 11px; color: var(--dim); letter-spacing: 0.12em;
+  text-transform: uppercase; width: 32px; text-align: right; }
+.vol-row input[type=range] { -webkit-appearance: none; width: 140px; height: 2px;
+  background: var(--line); outline: none; }
+.vol-row input[type=range]::-webkit-slider-thumb { -webkit-appearance: none;
+  width: 14px; height: 14px; border-radius: 50%; background: var(--accent);
+  cursor: pointer; }
+.vol-row input[type=range]::-moz-range-thumb { width: 14px; height: 14px;
+  border-radius: 50%; background: var(--accent); cursor: pointer; border: none; }
+.vol-val { font-size: 11px; color: var(--accent); width: 36px;
+  letter-spacing: 0.05em; }
+
 /* ── Doorway (Tier 1 reflection) ────────────────────────────────────── */
 
 .doorway { max-width: 520px; margin: 0 auto; padding: 60px 20px; }
@@ -246,6 +261,11 @@ svg.breath-ring { position: absolute; top: 0; left: 0; width: 100%;
   <div class="session-controls">
     <button class="ghost" id="end-session-btn">End session</button>
   </div>
+  <div class="vol-row">
+    <label>VOL</label>
+    <input type="range" id="vol-slider" min="1" max="300" value="100" step="1">
+    <span class="vol-val" id="vol-val">1×</span>
+  </div>
 </div>
 
 <!-- ── DOORWAY (post-session) ────────────────────────────────────────── -->
@@ -367,7 +387,7 @@ async function loadTrajectories() {
     document.getElementById("traj-list").innerHTML =
       `<div style="color:var(--fail);padding:20px;">
         Could not reach server: ${e.message}<br>
-        <small style="color:var(--dim)">Is the brain running on port 8004?</small>
+        <small style="color:var(--dim)">Could not reach the Resonance server.</small>
       </div>`;
   }
 }
@@ -447,6 +467,16 @@ async function beginSession() {
     audio.preload = "auto";
     S.audio = audio;
     S.audio._blobUrl = audioBlobUrl; // keep reference for cleanup
+
+    // Wire through GainNode for volume boost
+    const actx = new (window.AudioContext || window.webkitAudioContext)();
+    const source = actx.createMediaElementSource(audio);
+    const gainNode = actx.createGain();
+    gainNode.gain.value = parseFloat(document.getElementById("vol-slider").value) / 100;
+    source.connect(gainNode);
+    gainNode.connect(actx.destination);
+    S.actx = actx;
+    S.gainNode = gainNode;
 
     // Wait for buffer
     await new Promise((resolve) => {
@@ -649,6 +679,7 @@ function endSession(userInitiated) {
       URL.revokeObjectURL(S.audio._blobUrl);
       S.audio._blobUrl = null;
     }
+    if (S.actx) { S.actx.close(); S.actx = null; S.gainNode = null; }
   }
   // mark complete only when audio finished naturally
   if (!userInitiated && S.session) {
@@ -808,6 +839,16 @@ async function showHistory(e) {
     alert("Could not load history: " + err.message);
   }
 }
+
+
+// ── Volume booster ────────────────────────────────────────────────────────
+document.getElementById("vol-slider").addEventListener("input", e => {
+  const raw = parseInt(e.target.value);
+  const mult = raw / 100;
+  document.getElementById("vol-val").textContent =
+    mult < 1.005 ? "1×" : mult.toFixed(1) + "×";
+  if (S.gainNode) S.gainNode.gain.value = mult;
+});
 
 // ─────────────────────────────────────────────────────────────────────
 // Boot
