@@ -114,7 +114,7 @@ except ImportError:
     say("Package: httpx", "no", "not installed")
     missing_pkgs.append("httpx")
 
-
+if missing_pkgs:
     print()
     print("  Install the missing packages by running this command:")
     print(f"       pip install {' '.join(missing_pkgs)}")

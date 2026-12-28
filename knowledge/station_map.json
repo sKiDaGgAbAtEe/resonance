@@ -1,0 +1,134 @@
+{
+  "_about": "Station → trajectory table. One copy, read by Resonance's /orycl reference block and by Practice (GET /station_map). sKiDa decides changes; Cartography of Participation 1.0-draft and Station → Trajectory Correspondence 1.0-draft are the sources.",
+  "version": "1.0",
+  "stations": [
+    {
+      "station": "One",
+      "label": "ground/body — delta",
+      "trajectories": [
+        {
+          "name": "Deep Repair",
+          "for": "primary for Low S1, Low R1 (scanning, can't land)"
+        },
+        {
+          "name": "Somatic Safety",
+          "for": "for High Phi1 (body feels unsafe)"
+        },
+        {
+          "name": "Post-Overload Recovery",
+          "for": "for Low H1 (environmental saturation)"
+        }
+      ]
+    },
+    {
+      "station": "Two",
+      "label": "flow/coupling — alpha open",
+      "trajectories": [
+        {
+          "name": "Pattern Exit",
+          "for": "generative flooding, active loop"
+        },
+        {
+          "name": "Creative Threshold",
+          "for": "container absence, new attractor needed"
+        },
+        {
+          "name": "Relational Repair",
+          "for": "coupling mismatch"
+        },
+        {
+          "name": "Fear Release",
+          "for": "Two frozen not flooded"
+        }
+      ]
+    },
+    {
+      "station": "Three",
+      "label": "will/agency — alpha mobile",
+      "trajectories": [
+        {
+          "name": "Coherent Agency",
+          "for": "Low S3, Low R3 (dedicated Three trajectory)"
+        },
+        {
+          "name": "Calm Focus",
+          "for": "Low R3 (rhythm disruption)"
+        },
+        {
+          "name": "Grounded Intuition",
+          "for": "High Phi3 (activation cost)"
+        }
+      ]
+    },
+    {
+      "station": "Four",
+      "label": "resonance/contact — alpha open",
+      "trajectories": [
+        {
+          "name": "Heart Coherence",
+          "for": "Low R4, Low H4"
+        },
+        {
+          "name": "Relational Repair",
+          "for": "High Phi4 (closure as protection)"
+        }
+      ]
+    },
+    {
+      "station": "Five",
+      "label": "transmission — alpha/theta",
+      "trajectories": [
+        {
+          "name": "Field Clearing",
+          "for": "High Phi5 (exposure friction)"
+        },
+        {
+          "name": "Grounded Intuition",
+          "for": "Low S5 (inarticulate depth)"
+        }
+      ]
+    },
+    {
+      "station": "Six",
+      "label": "meta-perception — theta",
+      "trajectories": [
+        {
+          "name": "Self-Observation",
+          "for": "High Phi6 (dedicated Six trajectory)"
+        },
+        {
+          "name": "Grounded Intuition",
+          "for": "Low S6"
+        },
+        {
+          "name": "Field Clearing",
+          "for": "Low H6"
+        }
+      ]
+    },
+    {
+      "station": "Seven",
+      "label": "participation — theta grounded",
+      "trajectories": [
+        {
+          "name": "Unity With Form",
+          "for": "never the first prescription"
+        }
+      ]
+    }
+  ],
+  "ambiguous": [
+    {
+      "case": "Coupling mismatch",
+      "ask": "ask whether the exchange is self-generated or relational"
+    },
+    {
+      "case": "Six friction",
+      "ask": "ask whether issue is perceiving the pattern or acting from it"
+    }
+  ],
+  "rules": [
+    "Sedation drift = R high + I low + agency declining = NOT success.",
+    "Seven is orientation, never destination, never first."
+  ]
+}

@@ -691,6 +691,73 @@ def cleanup_vectors():
     }
 
 
+# ─────────────────────────────────────────────────────────────────────────────
+# Station → trajectory table (knowledge/station_map.json): one copy, read by
+# the /orycl reference block and by Practice via GET /station_map.
+# ─────────────────────────────────────────────────────────────────────────────
+
+_NUMBER_WORDS = {12: "TWELVE", 13: "THIRTEEN", 14: "FOURTEEN", 15: "FIFTEEN", 16: "SIXTEEN"}
+
+
+def _station_map() -> Dict:
+    with open(KNOWLEDGE_DIR / "station_map.json", encoding="utf-8") as f:
+        return json.load(f)
+
+
+def _station_table_text() -> str:
+    """The trajectory section of the Orycl reference block, built from the JSON."""
+    m = _station_map()
+    unique = {t["name"] for s in m["stations"] for t in s["trajectories"]}
+    n = _NUMBER_WORDS.get(len(unique), str(len(unique)))
+    out = [f"THE {n} TRAJECTORIES (only these exist):"]
+    for i, s in enumerate(m["stations"]):
+        if i:
+            out.append("")
+        out.append(f"  Station {s['station']} ({s['label']}):")
+        for t in s["trajectories"]:
+            out.append(f"    {t['name'].ljust(21)} — {t['for']}")
+    out += ["", "AMBIGUOUS — ask before prescribing:"]
+    out += [f"  {a['case']}: {a['ask']}" for a in m["ambiguous"]]
+    out += [""] + m["rules"]
+    return "\n".join(out)
+
+
+@app.get("/station_map")
+def station_map():
+    """The station → trajectory table, for Practice and any other caller."""
+    return _station_map()
+
+
+@app.get("/surface/rebuild")
+def rebuild_surface():
+    """Wipe the surface and rebuild from all real vectors. Use after /vectors/cleanup."""
+    conn = get_db()
+    surface = ResponseSurface(conn)          # creates the surface tables if they don't exist yet
+    conn.execute("DELETE FROM surface")
+    conn.execute("DELETE FROM surface_observations")
+    conn.commit()
+    rows = conn.execute(
+        "SELECT s.id, s.trajectory, s.started_at, s.duration_sec, "
+        "       v.R, v.M, v.E, v.I, v.K, v.X, v.P "
+        "FROM sessions s "
+        "INNER JOIN congruence_vectors v ON s.id = v.session_id "
+        "ORDER BY s.started_at"
+    ).fetchall()
+    count = 0
+    for row in rows:
+        session_row = {
+            "id": row["id"], "trajectory": row["trajectory"],
+            "started_at": row["started_at"], "duration_sec": row["duration_sec"],
+        }
+        vec_row = {k: row[k] for k in "RMEIKXP"}
+        obs = observation_from_session_and_vector(session_row, vec_row)
+        result = surface.ingest(obs)
+        if result["ingested"]:
+            count += 1
+    conn.close()
+    return {"rebuilt_from": count}
+
+
 @app.get("/vectors/backfill")
 def backfill_vectors():
     """Compute vectors for any session that has a reflection but no vector.
