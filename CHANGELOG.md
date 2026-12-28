@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased — station map, surface rebuild, launcher fix
+
+- `knowledge/station_map.json` — the station → trajectory table, one copy. `GET /station_map` serves it (Practice reads it). In the local copy, the `/orycl` reference block is built from it; the text Orycl receives is unchanged, byte for byte.
+- `GET /surface/rebuild` — `/vectors/cleanup` pointed here but the route didn't exist. Creates the surface tables first, so it also works on a fresh database.
+- `start_resonance.py` — the install message now shows whenever any required package is missing (it only showed for httpx).
+
 ## 0.5.0 — Hypothesis generator
 
 Adds the graduation mechanism specified in Addendum A §3.
